@@ -1,6 +1,10 @@
 # IEEE-CIS Fraud Detection — End-to-End MLOps Pipeline
 ***
 
+[![CI](https://github.com/rmansi/ieee-fraud-detection-mlops/actions/workflows/ci.yml/badge.svg)](https://github.com/rmansi/ieee-fraud-detection-mlops/actions/workflows/ci.yml)
+
+**[Try the live API](https://fraud-detection-api-qeio.onrender.com/)** (score example transactions in your browser; the first visit can take about a minute while the server wakes up)
+
 I built this project to learn what it takes to move a fraud model from a notebook to something closer to production. It covers the full path: exploring the [IEEE-CIS Fraud Detection](https://www.kaggle.com/competitions/ieee-fraud-detection) data, training and tracking models with MLflow, serving predictions through a FastAPI service in Docker, and monitoring that service with Prometheus and Grafana. Along the way I tried to check my assumptions with data instead of trusting them, and a few of the most useful lessons came from exactly those checks.
 
 ## Table of Contents
@@ -245,7 +249,7 @@ ruff check src tests
 
 **7. Put it online (optional)**
 
-`render.yaml` deploys the API image to Render's free plan. In Render, create a Blueprint from this repo. The model is already in `model_store/`, so the server needs no data. It deploys only when the tests pass. Prometheus and Grafana stay local. The API uses about 350 MB of memory, which fits the free plan's 512 MB.
+`render.yaml` deploys the API image to Render's free plan; the [live API](https://fraud-detection-api-qeio.onrender.com/) runs this way. In Render, create a Blueprint from this repo. The model is already in `model_store/`, so the server needs no data. It deploys only when the tests pass. Prometheus and Grafana stay local. The API uses about 350 MB of memory, which fits the free plan's 512 MB.
 
 ## 10. Project Structure
 
