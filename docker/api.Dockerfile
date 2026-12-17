@@ -15,5 +15,6 @@ RUN pip install --no-cache-dir -r requirements-api.txt
 COPY src/ src/
 COPY model_store/ model_store/
 
+# Hosting services such as Render choose the port through PORT; 8000 locally
 EXPOSE 8000
-CMD ["uvicorn", "src.api.main:app", "--host", "0.0.0.0", "--port", "8000"]
+CMD ["sh", "-c", "uvicorn src.api.main:app --host 0.0.0.0 --port ${PORT:-8000}"]

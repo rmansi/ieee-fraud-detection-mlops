@@ -78,3 +78,8 @@ def test_metrics_endpoint_reports_predictions(api):
     client, _ = api
     client.post("/predict", json={"features": {"TransactionAmt": 5.0}})
     assert "fraud_predictions_total" in client.get("/metrics").text
+
+def test_demo_page(api):
+    client, _ = api
+    response = client.get("/")
+    assert response.status_code == 200 and "/predict" in response.text

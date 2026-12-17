@@ -143,6 +143,7 @@ A few things I noticed:
 
 | Endpoint | Purpose |
 |---|---|
+| `GET /` | A small page for trying the model in a browser, with two made-up example transactions |
 | `POST /predict` | Fraud probability for one transaction |
 | `GET /health` | Liveness check and the loaded model version |
 | `GET /metrics` | Prometheus metrics |
@@ -241,6 +242,10 @@ POST /predict
 pytest
 ruff check src tests
 ```
+
+**7. Put it online (optional)**
+
+`render.yaml` deploys the API image to Render's free plan. In Render, create a Blueprint from this repo. The model is already in `model_store/`, so the server needs no data. It deploys only when the tests pass. Prometheus and Grafana stay local. The API uses about 350 MB of memory, which fits the free plan's 512 MB.
 
 ## 10. Project Structure
 

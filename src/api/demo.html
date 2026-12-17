@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fraud Detection API demo</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 760px; margin: 40px auto; padding: 0 20px; color: #1f2328; line-height: 1.5; }
+  h1 { font-size: 1.6rem; margin-bottom: 4px; }
+  .sub { color: #59636e; margin-top: 0; }
+  textarea { width: 100%; height: 230px; font-family: ui-monospace, monospace; font-size: .85rem; padding: 10px; box-sizing: border-box; border: 1px solid #d1d9e0; border-radius: 8px; }
+  button { font-size: .95rem; padding: 8px 14px; border-radius: 8px; border: 1px solid #d1d9e0; background: #f6f8fa; cursor: pointer; margin: 0 6px 10px 0; }
+  button.main { background: #1f6feb; color: white; border-color: #1f6feb; }
+  #result { margin-top: 18px; padding: 14px; border-radius: 8px; background: #f6f8fa; display: none; }
+  .bar { height: 12px; border-radius: 6px; background: #e1e4e8; overflow: hidden; margin: 8px 0; }
+  .fill { height: 100%; background: #cf222e; width: 0; }
+  .big { font-size: 1.4rem; font-weight: 600; }
+  .muted { color: #59636e; font-size: .85rem; }
+  a { color: #0969da; }
+</style>
+</head>
+<body>
+<h1>Fraud Detection API</h1>
+<p class="sub">An XGBoost model trained on the IEEE-CIS fraud data, served with FastAPI. AUC-PR 0.578 on transactions from a later time period than training, against 0.177 for a logistic regression baseline.</p>
+
+<p>Pick an example or edit the JSON, then score it. Any of the 433 training columns can be sent, and columns you leave out count as missing. Most of the model's signal comes from anonymized columns (C, D and V), so a few named fields alone get low scores.</p>
+
+<button onclick="preset('low')">Typical purchase</button>
+<button onclick="preset('high')">Riskier pattern</button>
+<textarea id="features" spellcheck="false"></textarea>
+<button class="main" onclick="score()">Score transaction</button>
+
+<div id="result">
+  <div class="big" id="prob"></div>
+  <div class="bar"><div class="fill" id="fill"></div></div>
+  <div class="muted" id="meta"></div>
+</div>
+
+<p class="muted" style="margin-top:28px">Both examples are made up, not real transactions. The server sleeps when nobody is using it, so the first request can take about a minute.
+<a href="/docs">API docs</a> · <a href="/health">Health</a> · <a href="/metrics">Metrics</a> · <a href="https://github.com/rmansi/ieee-fraud-detection-mlops">Code</a></p>
+
+<script>
+const EXAMPLES = {
+  low: {TransactionAmt: 25.0, ProductCD: "R", card4: "mastercard", card6: "debit", P_emaildomain: "yahoo.com"},
+  high: {TransactionAmt: 450.0, ProductCD: "W", card4: "discover", card6: "credit", P_emaildomain: "protonmail.com",
+         V258: 1, V201: 8, C1: 60, C14: 1, C13: 1, C8: 10},
+};
+function preset(name) {
+  document.getElementById("features").value = JSON.stringify(EXAMPLES[name], null, 2);
+  score();
+}
+async function score() {
+  const box = document.getElementById("result"), prob = document.getElementById("prob");
+  const meta = document.getElementById("meta"), fill = document.getElementById("fill");
+  box.style.display = "block";
+  let features;
+  try { features = JSON.parse(document.getElementById("features").value); }
+  catch { prob.textContent = "That isn't valid JSON."; meta.textContent = ""; fill.style.width = "0"; return; }
+  prob.textContent = "Scoring..."; meta.textContent = "";
+  const start = performance.now();
+  const r = await fetch("/predict", {method: "POST", headers: {"Content-Type": "application/json"},
+                                     body: JSON.stringify({features})});
+  const body = await r.json();
+  if (!r.ok) { prob.textContent = "Rejected: " + body.detail; fill.style.width = "0"; return; }
+  const p = body.fraud_probability;
+  prob.textContent = (p * 100).toFixed(1) + "% chance of fraud";
+  fill.style.width = Math.max(p * 100, 1) + "%";
+  meta.textContent = `Model version ${body.model_version} · ${Math.round(performance.now() - start)} ms round trip`;
+}
+preset("low");
+</script>
+</body>
+</html>

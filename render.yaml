@@ -1,0 +1,12 @@
+# Tells Render how to run the API: build docker/api.Dockerfile and serve it on the
+# free plan. In Render, create a Blueprint from this repo.
+services:
+  - type: web
+    name: fraud-detection-api
+    runtime: docker
+    plan: free
+    dockerfilePath: ./docker/api.Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    # Only deploy when the tests in .github/workflows pass.
+    autoDeployTrigger: checksPass

@@ -14,6 +14,7 @@ import mlflow.xgboost
 import numpy as np
 import pandas as pd
 from fastapi import FastAPI, HTTPException, Response
+from fastapi.responses import HTMLResponse
 from prometheus_client import CONTENT_TYPE_LATEST, Counter, Histogram, generate_latest
 from pydantic import BaseModel
 
@@ -86,6 +87,12 @@ def prepare(features: dict) -> pd.DataFrame:
     df["has_identity"] = df[identity_cols].notna().any(axis=1).astype("int8")
     df = add_features(df)
     return df
+
+
+@app.get("/", response_class=HTMLResponse)
+def demo():
+    """A small page for trying the API in a browser."""
+    return (Path(__file__).parent / "demo.html").read_text(encoding="utf-8")
 
 
 @app.get("/health")
